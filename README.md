@@ -1,4 +1,9 @@
-## Hi there 👋
+## Hi there 👋 I'm Zoe, a behavioral science researcher and current QMSS graduate student at Columbia University
+
+Find me on LinkedIn 😁
+
+
+[![Header](https://raw.githubusercontent.com/MartinHeinz/<OWNER>/<OWNER>/readme_header.png "Header")](https://some-url.dev/)
 
 <!--
 **zo-klo/zo-klo** is a ✨ _special_ ✨ repository because its `README.md` (this file) appears on your GitHub profile.
