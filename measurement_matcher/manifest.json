@@ -1,0 +1,9 @@
+{
+  "manifest_version": 3,
+  "name": "Measurement Matcher",
+  "version": "1.0",
+  "description": "matches user measurements to garment measurements",
+  "action": {
+    "default_popup": "hello.html"
+}
+}
