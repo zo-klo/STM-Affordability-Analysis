@@ -1,9 +1,14 @@
 {
   "manifest_version": 3,
-  "name": "Measurement Matcher",
+  "name": "Simple Fit Checker",
   "version": "1.0",
-  "description": "matches user measurements to garment measurements",
-  "action": {
-    "default_popup": "hello.html"
+  "description": "Checks waist measurement against my size",
+  "permissions": [],
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["contentscript.js"]
+    }
+  ]
 }
-}
+
