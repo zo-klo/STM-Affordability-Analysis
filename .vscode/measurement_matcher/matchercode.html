@@ -1,0 +1,21 @@
+const container = document.querySelector(".product-details-group");
+
+const measurements = {};
+
+document
+  .querySelectorAll(".product-details-group li")
+  .forEach(li => {
+    const label = li.querySelector("strong")?.innerText
+      .replace(":", "")
+      .trim()
+      .toLowerCase();
+
+    const valueMatch = li.innerText.match(/([\d.]+)\s*"/);
+
+    if (label && valueMatch) {
+      measurements[label] = parseFloat(valueMatch[1]);
+    }
+  });
+
+console.log(measurements);
+
