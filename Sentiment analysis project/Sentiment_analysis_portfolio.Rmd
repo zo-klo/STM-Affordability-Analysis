@@ -45,7 +45,7 @@ knitr::opts_chunk$set(echo = TRUE)
 library(readr)
 
 #Run R script to create synthetic survey data and pull csv created
-  source("~/Desktop/zo-klo/Sentiment analysis project/synthetic_data.R")
+source("synthetic_data.R")
 
 #define stm_data
 stm_data <- read_csv("data/synthetic_survey_responses.csv")
@@ -377,7 +377,7 @@ This measure resulted in equal prevalence across topics, meaning that the model 
 
 
 
-For a more informative measure, we examine what share of responses have at least 25% of each topic in them- in other words, we are counting the percent of responses in which each topic exceeds a meaningful threshold (25%) 
+For a more informative measure, we examine what share of responses have at least 25% of each topic in them- in other words, we are counting the percent of responses in which each topic exceeds a meaningful threshold (25%).  
 
 ```{r}
 stm_full_long <- thetaframe %>%
@@ -418,7 +418,9 @@ ggplot(topic_presence,
   theme_minimal(base_size = 12)
 ```
 
-The results show that some topics appear frequently as meaningful components of responses. Again, "Overlapping Housing and Food Access Burdens" and "Daily Life Impacts and Changes Over Time" were particularly prominent across responses, while others tended to appear as secondary or supporting concerns within broader narratives. This reinforces the previous finding that respondents often describe multiple overlapping challenges within a single response.
+The results show that some topics appear frequently as meaningful components of responses. For example, 48% of responses contain a significant amount (defined as over 25%) of language relate to housing and food access and affordability. 
+
+Again, "Overlapping Housing and Food Access Burdens" and "Daily Life Impacts and Changes Over Time" were particularly prominent across responses, while others tended to appear as secondary or supporting concerns within broader narratives. This reinforces the previous finding that respondents often describe multiple overlapping challenges within a single response.
 
 
 
