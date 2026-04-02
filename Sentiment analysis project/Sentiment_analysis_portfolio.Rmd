@@ -1,0 +1,424 @@
+---
+title: "Sentiment_analysis_portfolio"
+author: "Zoe Klotz"
+date: "2026-03-26"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+
+#all packages
+library(ggplot2)
+library(tidyverse)
+library(stm)
+library(textclean)
+library(tidyverse)
+library(tidytext)
+library(tm)
+library(stringr)
+library(readr)
+library(dplyr)
+library(googledrive)
+library(googlesheets4)
+library(stringr)
+library(openxlsx)
+library(htmlwidgets)
+library(webshot2)
+library(wordcloud2)
+library(wordcloud)
+library(dplyr)
+library(janitor)
+library(gt)
+library(reshape2)
+library(ggplot2)
+library(textclean)
+library(tibble)
+
+
+```
+
+
+```{r setup}
+knitr::opts_chunk$set(echo = TRUE)
+
+#packages for this chunk
+library(readr)
+
+#Run R script to create synthetic survey data and pull csv created
+  source("~/Desktop/zo-klo/Sentiment analysis project/synthetic_data.R")
+
+#define stm_data
+stm_data <- read_csv("data/synthetic_survey_responses.csv")
+
+#view data
+head(stm_data)
+
+```
+
+
+
+```{r wranglingcleaning}
+#packages for this chunk
+library(tidyverse)
+
+#filter
+stm_data2 <- stm_data %>%
+  filter(!is.na(stressors) & stressors != "") %>%
+  select(uid, stressors, age, race, sex, relig, zip, disab_no, income, res_type, hh_child, hh_child_young, below_poverty_bi, not_eng)
+
+#clean data- lightly standardize text data for NLP; remove contractions. 
+stm_data2 <- stm_data2 %>%
+  mutate(
+    response_clean = stressors %>%
+      replace_contraction()
+  )
+
+#create banded age variable, factorize other variables and drop NAs
+stm_data2 <- stm_data2 %>%
+  mutate(
+    age_group = case_when(
+      age >= 18 & age <= 34 ~ "Young Adult",
+      age >= 35 & age <= 44 ~ "Adult",
+      age >= 45 & age <= 64 ~ "Middle Aged",
+      age >= 65             ~ "Elderly",
+      TRUE                  ~ NA_character_
+    ),
+    sex       = factor(sex),
+    relig     = factor(relig),
+    res_type  = factor(res_type),
+    disab_no  = factor(disab_no),
+    race      = factor(race),
+    hh_child  = factor(hh_child), 
+    income    = factor(income), 
+    below_pov = factor(below_poverty_bi), 
+    not_eng   = factor(not_eng)) %>%
+  drop_na(age_group, sex, relig, res_type, disab_no, race, hh_child, income, not_eng, below_pov) %>% 
+    filter(!is.na(stressors), stressors != "")
+
+
+#Fuller text processing. Remove invalid entries, make lowercase, remove stop words, etc 
+processed_stm <- textProcessor(
+  documents = stm_data2$stressors,
+  metadata = stm_data2,
+  lowercase = TRUE,
+  removestopwords = TRUE,
+  removenumbers = TRUE,
+  removepunctuation = TRUE,
+  stem = TRUE
+)
+
+out_stm <- prepDocuments(
+  processed_stm$documents,
+  processed_stm$vocab,
+  processed_stm$meta
+)
+
+out_stm
+
+```
+
+Here we run searchK to run diagnostics for k-vaues between 3 and 7
+```{r bestK}
+#packages
+library(purrr)
+library(dplyr)
+library(tibble)
+
+#run searchK to find best K-values
+tnum <- searchK(
+  out_stm$documents,
+  out_stm$vocab,
+  K = 3:7,
+  data = out_stm$meta,
+  init.type = "Spectral",
+  seed = 1234
+)
+
+#view plot
+plot(tnum)
+
+#clean up results table
+k_results <- tnum$results %>%
+  as_tibble() %>%
+  mutate(
+    across(everything(), ~ map_dbl(.x, 1))
+  )
+
+#view table
+k_results
+
+```
+
+Using searchK, I evaluated models with 3-7 topics using held-out likelihood, residuals, semantic coherence, and lower bound. Model fit (held-out likelihood and lower-bound) improved with more topics, but semantic coherence decreased sharply after k = 4, suggesting that higher values of K (increased topic counts) decrease interpretability of the model. 
+
+This drop in coherence suggests dimishing returns for values of K over 6. Thus, I selected K = 5 as a balance between model performance and interpretable topic structure. 
+
+
+```{r STM, include=FALSE}
+#build STM model for thematic evaluation
+stm_model <- stm(
+  documents = out_stm$documents,
+  vocab = out_stm$vocab,
+  K = 5,
+  prevalence = ~ age_group + income + race,  #list 
+  data = out_stm$meta,
+  init.type = "Spectral"
+)
+
+```
+
+Next, I examined top words and representative results for each topic
+
+```{r basic_results}
+
+#view top 10 words for each topic
+top_words <- labelTopics(stm_model, n = 10)
+
+top_words
+
+#view representative results
+#print 10 representative responses for each topic
+for (i in 1:5) {
+  cat("\n\n==============================\n")
+  cat("Topic", i, "\n")
+  cat("==============================\n")
+  
+  thoughts <- findThoughts(stm_model, texts = out_stm$meta$response_clean, topics = i, n = 10)
+  print(thoughts$docs[[1]])
+}
+
+
+```
+
+While the model identifies five topics, they are not fully distinct issue categories. Instead, there is substantial overlap across topics, with many responses referencing multiple challenges (e.g., cost of living, housing, transportation, and safety) simultaneously. Thus, the topics are better understood as capturing different dimensions of how residents experience these challenges, rather than separate problem areas.
+
+To label these different dimensions, I analyzed both how common words were within each topic and how unique they were across topics. Based on FREX (frequency and exclusivity) and lift (which highlights words that are especially unique to a topic), I defined the following topic names:
+
+
+Topic 1: Concerns about Local Leadership and Landlord Responsiveness  
+Topic 2: Daily Life Impacts and Changes Over Time  
+Topic 3: Neighborhood Infrastructure and Safety Concerns  
+Topic 4: Overlapping Housing and Food Access Burdens  
+Topic 5: Access to Jobs and Services and Its Impact on Financial and Mental Wellbeing  
+
+These labels emphasize how respondents experience challenges, rather than categorizing the challenges themselves.
+
+```{r name_topics}
+#Package
+library(tibble)
+
+#create topic labels
+topic_labels <- tibble(
+  topic = 1:5,
+  topic_name = c(
+    "Concerns about Local Leadership and Landlord Responsiveness",
+    "Daily Life Impacts and Changes Over Time",
+    "Neighborhood Infrastructure and Safety Barriers",
+    "Overlapping Housing and Food Access Burdens",
+    "Access to Jobs and Services and Its Impact on Financial and Mental Wellbeing"
+  )
+)
+
+```
+
+
+
+
+
+```{r get dominant topic}
+
+#Get topic proportions for each document
+#create theta
+thetaframe <- as.data.frame(stm_model$theta)
+
+#create meta object from out_stm$meta
+meta <- out_stm$meta
+
+#create dominant topic column in theta dataframe
+thetaframe <- thetaframe %>%
+  mutate(dominant_topic = max.col(., "first")) %>%
+  bind_cols(meta) %>%
+  left_join(topic_labels, by = c("dominant_topic" = "topic"))
+
+#see theta
+thetaframe
+
+#see how many documents fit in each dominant topic
+topic_counts <- thetaframe %>%
+  count(dominant_topic, topic_name, name = "n") %>%
+  mutate(percent = n / sum(n)) %>%
+  arrange(dominant_topic)
+
+topic_counts
+
+```
+
+
+
+
+
+
+```{r dominanttopicplot}
+
+#make clean plot of distribution of dominant topic
+topic_counts %>%
+  ggplot(aes(x = reorder(topic_name, n), y = n)) +
+  geom_col() +
+  geom_text(aes(label = scales::percent(percent, accuracy = 1)),
+            hjust = -0.1) +
+  coord_flip() +
+  labs(
+    title = "Distribution of Dominant Topic Dimensions",
+    x = "Topic",
+    y = "Number of Responses"
+  ) +
+  theme_minimal()
+
+```
+
+“Overlapping Housing and Food Access Burdens” was by far the most common dominant topic, followed by “Daily Life Impacts and Changes Over Time.” “Access to Jobs and Services and Its Impact on Financial and Mental Wellbeing” was the least common dominant topic, representing only 10% of responses.
+
+One interpretation of this trend is that respondents were more likely to emphasize the most immediate and tangible effects of hardship as opposed to the upstream conditions that shape them. In particular, housing and food-related burdens—than broader structural factors such as access to jobs and services. This may indicate that direct experiences of affordability strain are more salient in open-ended responses than the structural barriers and conditions that help shape those outcomes
+
+
+
+```{r topic_dominance_strength}
+
+#create dominant proportions (so we can measure strength)
+thetaframe <- thetaframe %>%
+  mutate(
+    dominant_prop = apply(select(., starts_with("V")), 1, max)
+  )
+
+
+#let's see topic strength (how much documents clearly fit in each topic)
+avg_dominance_by_topic <- thetaframe %>%
+  group_by(dominant_topic, topic_name) %>%
+  summarise(
+    avg_dominance = mean(dominant_prop, na.rm = TRUE),
+    count = n(),
+    .groups = "drop"
+  ) %>%
+  arrange(desc(avg_dominance))
+
+avg_dominance_by_topic
+
+#plot it
+ggplot(avg_dominance_by_topic,
+       aes(x = reorder(topic_name, avg_dominance), y = avg_dominance)) +
+  geom_col(fill = "gray30") +
+  geom_text(
+    aes(label = sprintf("%.2f", avg_dominance)),
+    hjust = -0.1,
+    size = 4
+  ) +
+  coord_flip() +
+  scale_y_continuous(
+    limits = c(0, 0.6),
+    expand = expansion(mult = c(0, 0.05))
+  ) +
+  labs(
+    title = "Average Topic Dominance by Topic",
+    x = "Topic",
+    y = "Average Dominance"
+  ) +
+  theme_minimal(base_size = 12)
+
+```
+
+Here, I examined average topic dominance, defined as the proportion of each document assigned to its most prominent topic. Topics with higher average dominance represent more clearly defined and internally consistent patterns in the data, while lower dominance suggests greater overlap with other topics. This provides an additional check on topic quality, complementing the diagnostic metrics used to select K.
+
+
+Topic strength ranges from .48 to .52, indicating relatively similar levels of topic strength. These values suggest that documents are not strongly dominated by a single topic, but instead reflect a mix of multiple themes. This pattern is consistent with the earlier finding that topics are not fully distinct categories, but rather overlapping dimensions of residents’ experiences. Many responses reference multiple challenges simultaneously, leading to more diffuse topic assignments.
+
+
+Next, we examine topic prevalence- 
+```{r topic_prevalence}
+
+# Pivot theta columns (topic proportions)
+stm_full_long <- thetaframe %>%
+  pivot_longer(
+    cols = starts_with("V"),
+    names_to = "Topic",
+    values_to = "Proportion"
+  )
+
+# compute prevalence using existing topic_name
+topic_prevalence <- stm_full_long %>%
+  group_by(topic_name) %>%
+  summarise(
+    mean_proportion = mean(Proportion, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+# plot it
+ggplot(topic_prevalence,
+       aes(x = reorder(topic_name, mean_proportion), y = mean_proportion)) +
+  geom_col(fill = "gray30") +
+  geom_text(
+    aes(label = sprintf("%.2f", mean_proportion)),
+    hjust = -0.1,
+    size = 4
+  ) +
+  coord_flip() +
+  scale_y_continuous(
+    limits = c(0, max(topic_prevalence$mean_proportion) + 0.05),
+    expand = expansion(mult = c(0, 0.05))
+  ) +
+  labs(
+    title = "Average Topic Prevalence Across All Responses",
+    x = "Topic",
+    y = "Mean Topic Proportion"
+  ) +
+  theme_minimal(base_size = 12)
+
+```
+This measure resulted in equal prevalence across topics, meaning that the model distributes attention fairly evenly across topics overall. For that reason, dominant-topic frequency and topic-strength measures are more informative for interpreting the substantive patterns in the data.
+
+
+
+For a more informative measure, we examine what share of responses have at least 25% of each topic in them- in other words, we are counting the percent of responses in which each topic exceeds a meaningful threshold (25%) 
+
+```{r}
+stm_full_long <- thetaframe %>%
+  pivot_longer(
+    cols = starts_with("V"),
+    names_to = "Topic",
+    values_to = "Proportion"
+  ) %>%
+  mutate(
+    topic_num = as.numeric(sub("^V", "", Topic))
+  ) %>%
+  select(-topic_name) %>%
+  left_join(topic_labels, by = c("topic_num" = "topic"))
+
+topic_presence <- stm_full_long %>%
+  group_by(topic_name) %>%
+  summarise(
+    pct_docs_over_25 = mean(Proportion >= 0.25, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(topic_presence,
+       aes(x = reorder(topic_name, pct_docs_over_25), y = pct_docs_over_25)) +
+  geom_col(fill = "gray30") +
+  geom_text(aes(label = scales::percent(pct_docs_over_25, accuracy = 1)),
+            hjust = -0.1, size = 4) +
+  coord_flip() +
+  scale_y_continuous(
+    limits = c(0, max(topic_presence$pct_docs_over_25) + 0.05),
+    labels = scales::percent_format(accuracy = 1),
+    expand = expansion(mult = c(0, 0.05))
+  ) +
+  labs(
+    title = "Share of Responses with Substantial Topic Presence",
+    x = "Topic",
+    y = "Responses with Topic Proportion ≥ 25%"
+  ) +
+  theme_minimal(base_size = 12)
+```
+
+The results show that some topics appear frequently as meaningful components of responses. Again, "Overlapping Housing and Food Access Burdens" and "Daily Life Impacts and Changes Over Time" were particularly prominent across responses, while others tended to appear as secondary or supporting concerns within broader narratives. This reinforces the previous finding that respondents often describe multiple overlapping challenges within a single response.
+
+
+

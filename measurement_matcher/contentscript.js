@@ -1,51 +1,49 @@
-// ===== USER SETTINGS (hardcoded for now) =====
-const USER_WAIST = 28;      // your waist size
-const TOLERANCE = 0.5;      // +/- allowed difference
+console.log("Fit extension running");
+chrome.storage.sync.get(["waist", "bust", "tolerance"], (settings) => {
 
-// ===== FIND MEASUREMENTS =====
-const listItems = document.querySelectorAll(".product-details-group li");
+  const USER_WAIST = parseFloat(settings.waist);
+  const USER_BUST = parseFloat(settings.bust);
+  const TOLERANCE = parseFloat(settings.tolerance);
 
-let itemWaist = null;
+if (
+  isNaN(USER_WAIST) ||
+  isNaN(USER_BUST) ||
+  isNaN(TOLERANCE)
+) return;
 
-listItems.forEach(li => {
-  const label = li.querySelector("strong")?.innerText
-    .replace(":", "")
-    .trim()
-    .toLowerCase();
+  // ALL YOUR LOGIC MUST BE HERE
+  const listItems = document.querySelectorAll(".product-details-group li");
 
-  if (label === "waist") {
+  let itemWaist = null;
+  let itemBust = null;
+
+  listItems.forEach(li => {
+    const label = li.querySelector("strong")?.innerText
+      .replace(":", "")
+      .trim()
+      .toLowerCase();
+
     const match = li.innerText.match(/([\d.]+)\s*"/);
-    if (match) {
-      itemWaist = parseFloat(match[1]);
-    }
-  }
+    if (!match) return;
+
+    const value = parseFloat(match[1]);
+
+    if (label === "waist") itemWaist = value;
+    if (label === "bust") itemBust = value;
+  });
+
+  if (itemWaist === null && itemBust === null) return;
+
+  const waistMatch =
+    itemWaist !== null &&
+    Math.abs(itemWaist - USER_WAIST) <= TOLERANCE;
+
+  const bustMatch =
+    itemBust !== null &&
+    Math.abs(itemBust - USER_BUST) <= TOLERANCE;
+
+  const overallMatch = waistMatch && bustMatch;
+
+  // banner creation here...
+
 });
-
-// ===== IF WE FOUND A WAIST, COMPARE IT =====
-if (itemWaist !== null) {
-
-  const difference = itemWaist - USER_WAIST;
-  const isMatch = Math.abs(difference) <= TOLERANCE;
-
-  // ===== CREATE SIMPLE RESULT BANNER =====
-  const banner = document.createElement("div");
-
-  banner.style.position = "fixed";
-  banner.style.top = "10px";
-  banner.style.right = "10px";
-  banner.style.padding = "10px 15px";
-  banner.style.zIndex = "9999";
-  banner.style.fontWeight = "bold";
-  banner.style.borderRadius = "6px";
-  banner.style.color = "white";
-
-  if (isMatch) {
-    banner.textContent = `✔ FITS (Waist ${itemWaist}")`;
-    banner.style.backgroundColor = "green";
-  } else {
-    banner.textContent = `✖ NO FIT (Waist ${itemWaist}")`;
-    banner.style.backgroundColor = "red";
-  }
-
-  document.body.appendChild(banner);
-}
