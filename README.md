@@ -1,21 +1,28 @@
-## Hi there 👋 I'm Zoe, a behavioral science researcher and current QMSS graduate student at Columbia University
+# STM Analysis of Affordability and Neighborhood Stress
 
-Find me on LinkedIn 😁
+## Overview
+This project uses Structural Topic Modeling (STM) to analyze open-ended survey responses about affordability, housing, and neighborhood conditions.
 
+The goal is to understand how people describe overlapping challenges in their own words.
 
-[![Header](https://raw.githubusercontent.com/MartinHeinz/<OWNER>/<OWNER>/readme_header.png "Header")](https://some-url.dev/)
+## Data
+The dataset is synthetic and designed to mimic real survey responses while protecting privacy.
 
-<!--
-**zo-klo/zo-klo** is a ✨ _special_ ✨ repository because its `README.md` (this file) appears on your GitHub profile.
+## Methods
+- Text preprocessing (cleaning, tokenization)
+- Structural Topic Modeling (STM)
+- Model selection using diagnostic metrics (K = 3–7)
+- Topic interpretation using FREX and lift
 
-Here are some ideas to get you started:
+## Key Findings
+- Topics are not cleanly distinct and often overlap
+- Housing and food access burdens are the most prevalent themes
+- Many responses reflect multiple simultaneous challenges
+- Less dominant topics (e.g., jobs/services) often appear as contributing factors
 
-- 🔭 I’m currently working on ...
-- 🌱 I’m currently learning ...
-- 👯 I’m looking to collaborate on ...
-- 🤔 I’m looking for help with ...
-- 💬 Ask me about ...
-- 📫 How to reach me: ...
-- 😄 Pronouns: ...
-- ⚡ Fun fact: ...
--->
+## Tools
+- R (tidyverse, stm, ggplot2)
+
+## Notes
+This project is adapted from a real-world workflow.  
+All data used here is synthetic.
