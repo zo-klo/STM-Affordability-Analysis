@@ -31,14 +31,12 @@ The analysis includes:
 
 ### Dominant Topic Distribution
 
-![Dominant Topic Distribution](Sentiment analysis project/Visualizations/dominant_topics.png)
-
+<img width="3600" height="1800" alt="dominant_topics" src="https://github.com/user-attachments/assets/59bd20dd-befe-436e-8f49-d151a9a3c43a" />
 “Overlapping Housing and Food Access Burdens” was the most common dominant topic, followed by “Daily Life Impacts and Changes Over Time.” This suggests that respondents were more likely to emphasize the most immediate and tangible effects of hardship than broader upstream conditions. In other words, direct experiences of affordability strain are more salient in open-ended responses than the structural barriers and conditions that help shape those outcomes.
 
 ### Share of Responses with Substantial Topic Presence (≥ 25%)
 
-![Topic Presence Across Responses](Sentiment analysis project/Visualizations/topic_prevalence.png)
-
+<img width="3600" height="1800" alt="frequent_topics" src="https://github.com/user-attachments/assets/ca96e554-425f-4387-823a-deae70a19ae8" />
 Looking beyond dominant topics, multiple themes frequently co-occur within the same response. Housing and food-related challenges appear in nearly half of all responses as a substantial component, reinforcing the idea that these concerns are deeply embedded in how respondents describe their experiences.
 
 ## Tools
