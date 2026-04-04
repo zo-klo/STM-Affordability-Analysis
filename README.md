@@ -39,7 +39,8 @@ The analysis includes:
 <img width="3600" height="1800" alt="frequent_topics" src="https://github.com/user-attachments/assets/ca96e554-425f-4387-823a-deae70a19ae8" />
 Looking beyond dominant topics, multiple themes frequently co-occur within the same response. Housing and food-related challenges appear in nearly half of all responses as a substantial component, reinforcing the idea that these concerns are deeply embedded in how respondents describe their experiences. 
 
-Overall: Individuals tend to describe their experiences in terms of immediate and tangible burdens such as housing costs, food access, and daily strain.
+
+**Overall**: Individuals tend to describe their experiences in terms of immediate and tangible burdens such as housing costs, food access, and daily strain.
 This implies that effective outreach should anchor messaging in these lived experiences, translating upstream interventions into language that resonates with how people actually describe their challenges.
 
 
