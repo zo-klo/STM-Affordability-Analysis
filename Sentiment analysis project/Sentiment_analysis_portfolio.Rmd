@@ -24,8 +24,6 @@ library(stringr)
 library(openxlsx)
 library(htmlwidgets)
 library(webshot2)
-library(wordcloud2)
-library(wordcloud)
 library(dplyr)
 library(janitor)
 library(gt)
@@ -260,19 +258,51 @@ topic_counts
 
 ```{r dominanttopicplot}
 
+#set themes
+theme_set(
+  theme_minimal(base_size = 14) +
+    theme(
+      plot.title = element_text(face = "bold", size = 16),
+      axis.title = element_text(size = 12),
+      axis.text = element_text(size = 11)
+    )
+)
+
 #make clean plot of distribution of dominant topic
-topic_counts %>%
-  ggplot(aes(x = reorder(topic_name, n), y = n)) +
-  geom_col() +
-  geom_text(aes(label = scales::percent(percent, accuracy = 1)),
-            hjust = -0.1) +
-  coord_flip() +
-  labs(
-    title = "Distribution of Dominant Topic Dimensions",
-    x = "Topic",
-    y = "Number of Responses"
+dom_topic <- topic_counts %>%
+  ggplot(aes(x = n, y = reorder(topic_name, n))) +
+  geom_col(fill = "gray40") +
+  geom_text(
+    aes(label = scales::percent(percent, accuracy = 1)),
+    hjust = -0.1
   ) +
-  theme_minimal()
+  labs(
+    title = "Distribution of Dominant Topics",
+    x = "Number of Responses",
+    y = "Topic"
+  ) +
+  scale_x_continuous(
+    expand = expansion(mult = c(0, 0.15))
+  ) +
+  coord_cartesian(clip = "off") +   #This is because the plots were getting cut off otherwise
+  theme_minimal(base_size = 14) +
+  theme(
+    plot.margin = margin(10, 60, 10, 120),  #margins
+    axis.text.y = element_text(size = 11)
+  ) 
+
+plot(dom_topic)
+
+```
+
+```{r saveplot, include=FALSE}
+
+#save_plot
+
+ggsave("Visualizations/dominant_topics.png", plot = dom_topic,
+  width = 12,
+  height = 6,
+ dpi = 300)
 
 ```
 
@@ -380,6 +410,9 @@ This measure resulted in equal prevalence across topics, meaning that the model 
 For a more informative measure, we examine what share of responses have at least 25% of each topic in them- in other words, we are counting the percent of responses in which each topic exceeds a meaningful threshold (25%).  
 
 ```{r}
+library(stringr)
+
+# get topic/proportion
 stm_full_long <- thetaframe %>%
   pivot_longer(
     cols = starts_with("V"),
@@ -392,30 +425,58 @@ stm_full_long <- thetaframe %>%
   select(-topic_name) %>%
   left_join(topic_labels, by = c("topic_num" = "topic"))
 
+# create % over 25% column
 topic_presence <- stm_full_long %>%
   group_by(topic_name) %>%
   summarise(
     pct_docs_over_25 = mean(Proportion >= 0.25, na.rm = TRUE),
     .groups = "drop"
+  ) %>%
+  mutate(
+    topic_name_wrapped = str_wrap(topic_name, width = 35)
   )
 
-ggplot(topic_presence,
-       aes(x = reorder(topic_name, pct_docs_over_25), y = pct_docs_over_25)) +
+frequent_topic<- 
+  ggplot(
+  topic_presence,
+  aes(
+    x = pct_docs_over_25,
+    y = reorder(topic_name_wrapped, pct_docs_over_25)
+  )
+) +
   geom_col(fill = "gray30") +
-  geom_text(aes(label = scales::percent(pct_docs_over_25, accuracy = 1)),
-            hjust = -0.1, size = 4) +
-  coord_flip() +
-  scale_y_continuous(
-    limits = c(0, max(topic_presence$pct_docs_over_25) + 0.05),
+  geom_text(
+    aes(label = scales::percent(pct_docs_over_25, accuracy = 1)),
+    hjust = -0.1,
+    size = 4
+  ) +
+  scale_x_continuous(
+    limits = c(0, max(topic_presence$pct_docs_over_25) + 0.08),
     labels = scales::percent_format(accuracy = 1),
-    expand = expansion(mult = c(0, 0.05))
+    expand = expansion(mult = c(0, 0.02))
   ) +
   labs(
-    title = "Share of Responses with Substantial Topic Presence",
-    x = "Topic",
-    y = "Responses with Topic Proportion ≥ 25%"
+    title = "Share of Responses with Substantial Topic Presence (≥ 25%)",
+    x = "Responses with Topic Proportion ≥ 25%",
+    y = "Topic"
   ) +
-  theme_minimal(base_size = 12)
+  coord_cartesian(clip = "off") +
+  theme_minimal(base_size = 14) +
+  theme(
+    plot.margin = margin(10, 60, 10, 120),
+    axis.text.y = element_text(size = 11)
+  )
+
+frequent_topic
+```
+```{r}
+#save_plot
+
+ggsave("Visualizations/frequent_topics.png", plot = frequent_topic,
+  width = 12,
+  height = 6,
+ dpi = 300)
+
 ```
 
 The results show that some topics appear frequently as meaningful components of responses. For example, 48% of responses contain a significant amount (defined as over 25%) of language relate to housing and food access and affordability. 
