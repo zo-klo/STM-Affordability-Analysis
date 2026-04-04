@@ -1,21 +1,31 @@
-## Hi there 👋 I'm Zoe, a behavioral science researcher and current QMSS graduate student at Columbia University
+# STM Analysis of Affordability and Neighborhood Stress
 
-Find me on LinkedIn 😁
+## Overview
+This project uses Structural Topic Modeling (STM) to analyze open-ended survey responses about affordability and neighborhood conditions. 
 
+Instead of forcing responses into predefined categories, the goal is to understand how people describe their experiences in their own words—and how different challenges show up together.
 
-[![Header](https://raw.githubusercontent.com/MartinHeinz/<OWNER>/<OWNER>/readme_header.png "Header")](https://some-url.dev/)
+## Data
+The analysis uses a synthetic dataset designed to reflect patterns in real survey responses while protecting confidentiality. The workflow mirrors a real research project, but no sensitive data is included.
 
-<!--
-**zo-klo/zo-klo** is a ✨ _special_ ✨ repository because its `README.md` (this file) appears on your GitHub profile.
+## Approach
+- Clean and preprocess open-ended text responses
+- Fit STM models across multiple values of K (3–7)
+- Evaluate model fit using diagnostic metrics (held-out likelihood, residuals, semantic coherence)
+- Select K based on both model performance and interpretability
+- Label topics using FREX and lift
 
-Here are some ideas to get you started:
+## Key Findings
+- The topics are not fully distinct categories—there is substantial overlap across them
+- Many responses reference multiple challenges at once (e.g., housing, food, transportation)
+- Housing and food-related burdens are both the most common and the most widely embedded across responses
+- Other themes, like access to jobs and services, appear less often as dominant topics but still show up as contributing factors
 
-- 🔭 I’m currently working on ...
-- 🌱 I’m currently learning ...
-- 👯 I’m looking to collaborate on ...
-- 🤔 I’m looking for help with ...
-- 💬 Ask me about ...
-- 📫 How to reach me: ...
-- 😄 Pronouns: ...
-- ⚡ Fun fact: ...
--->
+## Why this matters
+This analysis highlights a limitation of topic modeling in this context: people don’t experience issues in isolation. Instead, responses reflect overlapping, multi-dimensional challenges, which means topics are better interpreted as different *ways of experiencing* the same underlying conditions.
+
+## Tools
+R (tidyverse, stm, ggplot2)
+
+## Notes
+This project is adapted from a real-world research workflow. All data used here is synthetic.
