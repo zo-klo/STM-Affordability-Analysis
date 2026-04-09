@@ -1,31 +1,56 @@
 # STM Analysis of Affordability and Neighborhood Stress
 
-## Overview
-This project uses Structural Topic Modeling (STM) to analyze open-ended survey responses about affordability and neighborhood conditions. 
+A text analysis project exploring how people describe overlapping affordability challenges in open-ended survey responses.
 
-Instead of forcing responses into predefined categories, the goal is to understand how people describe their experiences in their own words—and how different challenges show up together.
+## Overview
+
+This project uses Structural Topic Modeling (STM) to analyze synthetic survey responses about affordability, housing, food access, neighborhood conditions, and access to services.
+
+Rather than forcing responses into predefined categories, the goal is to understand how people describe their experiences in their own words—and how multiple challenges appear together within the same response.
 
 ## Data
-The analysis uses a synthetic dataset designed to reflect patterns in real survey responses while protecting confidentiality. The workflow mirrors a real research project, but no sensitive data is included.
 
-## Approach
-- Clean and preprocess open-ended text responses
-- Fit STM models across multiple values of K (3–7)
-- Evaluate model fit using diagnostic metrics (held-out likelihood, residuals, semantic coherence)
-- Select K based on both model performance and interpretability
-- Label topics using FREX and lift
+The dataset used here is **synthetic**. It was created to mirror the structure and patterns of a real survey workflow while protecting confidentiality.
+
+## Methods
+
+The analysis includes:
+
+- text preprocessing and standardization
+- STM model selection using diagnostic metrics across K = 3–7
+- topic interpretation using representative responses, FREX, and lift
+- comparison of dominant topics, topic strength, and threshold-based topic presence
 
 ## Key Findings
-- The topics are not fully distinct categories—there is substantial overlap across them
-- Many responses reference multiple challenges at once (e.g., housing, food, transportation)
-- Housing and food-related burdens are both the most common and the most widely embedded across responses
-- Other themes, like access to jobs and services, appear less often as dominant topics but still show up as contributing factors
 
-## Why this matters
-This analysis highlights a limitation of topic modeling in this context: people don’t experience issues in isolation. Instead, responses reflect overlapping, multi-dimensional challenges, which means topics are better interpreted as different *ways of experiencing* the same underlying conditions.
+- The topics are **not fully distinct categories**; many responses reference multiple challenges at once.
+- **Housing and food access burdens** are both the most common dominant topic and the most widely embedded theme across responses.
+- Topics related to **jobs and services** appear less often as the main focus, but still show up as important contributing factors within broader narratives of hardship.
+
+## Example Results
+
+### Dominant Topic Distribution
+
+<img width="3600" height="1800" alt="dominant_topics" src="https://github.com/user-attachments/assets/59bd20dd-befe-436e-8f49-d151a9a3c43a" />
+“Overlapping Housing and Food Access Burdens” was the most common dominant topic, followed by “Daily Life Impacts and Changes Over Time.” This suggests that respondents were more likely to emphasize the most immediate and tangible effects of hardship than broader upstream conditions. In other words, direct experiences of affordability strain are more salient in open-ended responses than the structural barriers and conditions that help shape those outcomes.
+
+### Share of Responses with Substantial Topic Presence (≥ 25%)
+
+<img width="3600" height="1800" alt="frequent_topics" src="https://github.com/user-attachments/assets/ca96e554-425f-4387-823a-deae70a19ae8" />
+Looking beyond dominant topics, multiple themes frequently co-occur within the same response. Housing and food-related challenges appear in nearly half of all responses as a substantial component, reinforcing the idea that these concerns are deeply embedded in how respondents describe their experiences. 
+
+
+**Overall**: Individuals tend to describe their experiences in terms of immediate and tangible burdens such as housing costs, food access, and daily strain.
+This implies that effective outreach should anchor messaging in these lived experiences, translating upstream interventions into language that resonates with how people actually describe their challenges.
+
 
 ## Tools
-R (tidyverse, stm, ggplot2)
+
+- R
+- tidyverse
+- stm
+- ggplot2
 
 ## Notes
+
 This project is adapted from a real-world research workflow. All data used here is synthetic.
