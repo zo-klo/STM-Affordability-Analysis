@@ -36,7 +36,7 @@ library(tibble)
 ```
 
 
-```{r setup}
+```{r load}
 knitr::opts_chunk$set(echo = TRUE)
 
 #packages for this chunk
@@ -55,7 +55,7 @@ head(stm_data)
 
 
 
-```{r wranglingcleaning}
+```{r wranglingcleaning, include=FALSE}
 #packages for this chunk
 library(tidyverse)
 
@@ -116,7 +116,8 @@ out_stm
 ```
 
 Here we run searchK to run diagnostics for k-vaues between 3 and 7
-```{r bestK}
+```{r bestK, include=FALSE}
+
 #packages
 library(purrr)
 library(dplyr)
@@ -132,6 +133,9 @@ tnum <- searchK(
   seed = 1234
 )
 
+```
+```{r k_eval}
+
 #view plot
 plot(tnum)
 
@@ -144,6 +148,7 @@ k_results <- tnum$results %>%
 
 #view table
 k_results
+
 
 ```
 
@@ -181,7 +186,7 @@ for (i in 1:5) {
   cat("Topic", i, "\n")
   cat("==============================\n")
   
-  thoughts <- findThoughts(stm_model, texts = out_stm$meta$response_clean, topics = i, n = 10)
+  thoughts <- findThoughts(stm_model, texts = out_stm$meta$response_clean, topics = i, n = 5)
   print(thoughts$docs[[1]])
 }
 
@@ -239,7 +244,7 @@ thetaframe <- thetaframe %>%
   left_join(topic_labels, by = c("dominant_topic" = "topic"))
 
 #see theta
-thetaframe
+head(thetaframe)
 
 #see how many documents fit in each dominant topic
 topic_counts <- thetaframe %>%
@@ -247,7 +252,7 @@ topic_counts <- thetaframe %>%
   mutate(percent = n / sum(n)) %>%
   arrange(dominant_topic)
 
-topic_counts
+head(topic_counts)
 
 ```
 
@@ -311,7 +316,7 @@ ggsave("Visualizations/dominant_topics.png", plot = dom_topic,
 One interpretation of this trend is that respondents were more likely to emphasize the most immediate and tangible effects of hardship as opposed to the upstream conditions that shape them. In particular, housing and food-related burdens—than broader structural factors such as access to jobs and services. This may indicate that direct experiences of affordability strain are more salient in open-ended responses than the structural barriers and conditions that help shape those outcomes
 
 
-
+Next, we run an additional diagnostic measure of topic quality and fit by measuring topic dominance. This measure shows us how well documents fit into their 'assigned' topic. Topics with higher average dominance represent more clearly defined and internally consistent patterns in the data, while lower dominance suggests greater overlap with other topics
 ```{r topic_dominance_strength}
 
 #create dominant proportions (so we can measure strength)
@@ -356,13 +361,12 @@ ggplot(avg_dominance_by_topic,
 
 ```
 
-Here, I examined average topic dominance, defined as the proportion of each document assigned to its most prominent topic. Topics with higher average dominance represent more clearly defined and internally consistent patterns in the data, while lower dominance suggests greater overlap with other topics. This provides an additional check on topic quality, complementing the diagnostic metrics used to select K.
-
 
 Topic strength ranges from .48 to .52, indicating relatively similar levels of topic strength. These values suggest that documents are not strongly dominated by a single topic, but instead reflect a mix of multiple themes. This pattern is consistent with the earlier finding that topics are not fully distinct categories, but rather overlapping dimensions of residents’ experiences. Many responses reference multiple challenges simultaneously, leading to more diffuse topic assignments.
 
 
-Next, we examine topic prevalence- 
+
+Next, we examine topic prevalence- the relative frequency of themes within the dataset.
 ```{r topic_prevalence}
 
 # Pivot theta columns (topic proportions)
@@ -407,7 +411,7 @@ This measure resulted in equal prevalence across topics, meaning that the model 
 
 
 
-For a more informative measure, we examine what share of responses have at least 25% of each topic in them- in other words, we are counting the percent of responses in which each topic exceeds a meaningful threshold (25%).  
+For a more informative measure, we examine what share of responses have at least 25% of each topic in them- in other words, we are counting the percent of responses in which each topic is highly present, as measured by threshold  (25% of document).  
 
 ```{r}
 library(stringr)
@@ -469,6 +473,7 @@ frequent_topic<-
 
 frequent_topic
 ```
+
 ```{r}
 #save_plot
 
@@ -482,6 +487,58 @@ ggsave("Visualizations/frequent_topics.png", plot = frequent_topic,
 The results show that some topics appear frequently as meaningful components of responses. For example, 48% of responses contain a significant amount (defined as over 25%) of language relate to housing and food access and affordability. 
 
 Again, "Overlapping Housing and Food Access Burdens" and "Daily Life Impacts and Changes Over Time" were particularly prominent across responses, while others tended to appear as secondary or supporting concerns within broader narratives. This reinforces the previous finding that respondents often describe multiple overlapping challenges within a single response.
+
+
+
+Next: To further examine how these themes co-occur within responses, I measured similarity between topic distributions across documents using cosine similarity (a measure of vector directionality. The extent to which vectors point in the same direction is called 'similarity', allowing us to measure document or topic similarity)
+
+```{r similarity}
+
+#calculate cosine similarity between topics: 
+library(proxy) 
+
+
+topic_cols <- c("V1", "V2", "V3", "V4", "V5")
+
+# Remove document column
+theta_matrix <- as.matrix(thetaframe[topic_cols])
+
+#rename to more understandable names
+colnames(theta_matrix) <- c("leadership", "change", "infrastucture", "food+housing", "jobs+services")
+
+
+# Cosine similarity (topics as columns)
+topic_cosine <- proxy::simil(t(theta_matrix), method = "cosine")
+
+# Convert to matrix
+topic_cosine <- as.matrix(topic_cosine)
+
+#plotting cosine
+melted_cosine <- melt(topic_cosine)
+
+cosine_sim <- ggplot(melted_cosine, aes(Var1, Var2, fill = value)) +
+  geom_tile(color="white") +
+  scale_fill_gradient(low="white", high="steelblue") +
+  geom_text(aes(label=round(value,2))) +
+  theme_minimal() +
+  labs(title="STM Topic Cosine Similarity Heatmap", x="", y="")
+
+cosine_sim
+
+#save plot
+ggsave("Visualizations/cosine_sim.png", plot = cosine_sim,
+  width = 12,
+  height = 6,
+ dpi = 300)
+
+```
+Here we see the greatest similarity between concerns about: 1. daily life / change over time and concerns about access to food and housing; 2. leadership and landlord responsiveness and access to food and housing; 3. access to jobs and services and access to food and housing; 4. access to food and housing and local infrastructure/public safety; 5. local leadership and landlord responsiveness and daily issues/change over time 
+
+Overall, topic 4 (concerns about access to food and housing) was more similar to other topics than those other topics were to each other; in other words, concern about food and housing share the most directionality with other concerns, while the other four topics share less similarity to each other; This aligns well with the earlier finding that nearly half of responses consisted of at least 25% concerns about food and housing, making them prominent even within documents for which they are not the dominant topic. Thus, concerns about food and housing are the most prominant and salient to respondents in this sample, sharing a great deal of overlap with every other topic, being the most common dominant topic, and frequently coming up across documents, even when it is not the most dominant topic.  
+
+One exception to this is the link between concerns about leadership and concerns about change over time and daily life, which had high similarity scores (.45). At the same time, leadership shared the least similarity with concerns about infrastructure and jobs and services; These topics were the most dissimilar of any topics in the sample. This finding aligns with the earlier hypothesis that downstream effects of policy, leadership and infrastructure (eg. noticeable changes in food and housing prices or increasing burdens in daily life) are the most salient to respondents, as opposed to more abstract concerns about local leadership and landlords, jobs and services, or physical infrastructure, which are relatively decoupled from other concerns.
+
+Combined with the earlier finding that only 23% of responses contained significant amounts of concern about infrastructure (as opposed to food and housing concerns, which compose a significant proportion of nearly half of responses), this further indicates that outreach messaging related to food and housing access concerns may get the most "bang for their buck"; because this subject area is so dominant and so heavily overlapping with other topics, messaging related to food and housing may still be effective for reaching a general audience, even if individuals are more concerned about other issues. 
 
 
 
