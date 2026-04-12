@@ -51,6 +51,7 @@ Overall, topic 4 (concerns about access to food and housing) was more similar to
 
 One exception to this is the link between concerns about leadership and concerns about change over time and daily life, which had high similarity scores (.45). At the same time, leadership shared the least similarity with concerns about infrastructure and jobs and services; These topics were the most dissimilar of any topics in the sample. This finding aligns with the earlier hypothesis that downstream effects of policy, leadership and infrastructure (eg. noticeable changes in food and housing prices or increasing burdens in daily life) are the most salient to respondents, as opposed to more abstract concerns about local leadership and landlords, jobs and services, or physical infrastructure, which are relatively decoupled from other concerns.
 
+##########################
 
 **Overall**: Individuals tend to describe their experiences in terms of immediate and tangible burdens such as housing costs, food access, and daily strain. Food and Housing burdens in particular permeated across topics, indicating that effective outreach should couch language in those terms; given the similarity between this topic and others, this strategy may be effective even for reaching respondents whose response fell under a different "dominant topic." 
 This implies that effective outreach should anchor messaging in these lived experiences, translating upstream interventions into language that resonates with how people actually describe their challenges.
