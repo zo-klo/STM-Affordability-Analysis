@@ -56,7 +56,7 @@ Overall, topic 4 (concerns about access to food and housing) was more similar to
 
 
 
-
+### Overall Takeaway
 **Overall**: Individuals tend to describe affordability challenges through immediate, tangible burdens such as housing costs, food access, and daily strain. Because food and housing concerns appear across multiple topics, outreach may be more effective when it frames broader policies and services in terms of these lived experiences.
 
 
