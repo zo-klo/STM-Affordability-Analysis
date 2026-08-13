@@ -46,6 +46,7 @@ Looking beyond dominant topics, multiple themes frequently co-occur within the s
 
 <img width="3600" height="1800" alt="frequent_topics" src="Sentiment analysis project/Visualizations/cosine_sim.png" />
 Here we see the greatest similarity between concerns about:
+
 1. Daily life / change over time and concerns about access to food and housing
 2. Leadership and landlord responsiveness and access to food and housing
 3. Access to jobs and services and access to food and housing
