@@ -34,7 +34,7 @@ The analysis includes:
 ### Dominant Topic Distribution
 
 <img width="3600" height="1800" alt="dominant_topics" src="https://github.com/user-attachments/assets/59bd20dd-befe-436e-8f49-d151a9a3c43a" />
-“Overlapping Housing and Food Access Burdens” was the most common dominant topic, followed by “Daily Life Impacts and Changes Over Time.” This suggests that respondents were more likely to emphasize the most immediate and tangible effects of hardship than broader upstream conditions. In other words, direct experiences of affordability strain are more salient in open-ended responses than the structural barriers and conditions that help shape those outcomes.
+“Overlapping Housing and Food Access Burdens” was the most common dominant topic, followed by “Daily Life Impacts and Changes Over Time.” This suggests that respondents were more likely to emphasize the most immediate and tangible effects of hardship than broader upstream conditions. 
 
 ### Share of Responses with Substantial Topic Presence (≥ 25%)
 
@@ -49,16 +49,14 @@ Here we see the greatest similarity between concerns about:
 1. Daily life / change over time and concerns about access to food and housing
 2. Leadership and landlord responsiveness and access to food and housing
 3. Access to jobs and services and access to food and housing
-4. Access to food and housing and local infrastructure/public safety
-5. Local leadership and landlord responsiveness and daily issues/change over time 
+  
 
 Overall, topic 4 (concerns about access to food and housing) was more similar to other topics than those other topics were to each other. This aligns with our earlier finding that responses assigned to topics other than “food and housing” still tend to reference concerns about food and housing access. Food and housing concerns are highly salient to respondents even when they are not the primary concern.
 
 
-##########################
 
-**Overall**: Individuals tend to describe their experiences in terms of immediate and tangible burdens such as housing costs, food access, and daily strain. Food and Housing burdens in particular permeate across topics, indicating that effective outreach should couch language in those terms. Given the similarity between this topic and others, this strategy may be effective even for reaching respondents whose response fell under a different "dominant topic." 
-This implies that effective outreach should anchor messaging in these lived experiences, translating upstream interventions into language that resonates with how people actually describe their challenges.
+
+**Overall**: Individuals tend to describe affordability challenges through immediate, tangible burdens such as housing costs, food access, and daily strain. Because food and housing concerns appear across multiple topics, outreach may be more effective when it frames broader policies and services in terms of these lived experiences.
 
 
 ## Tools
