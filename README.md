@@ -4,7 +4,9 @@ A text analysis project exploring how people describe overlapping affordability 
 
 ## Overview
 
-This project uses Structural Topic Modeling (STM) to analyze synthetic survey responses about affordability, housing, food access, neighborhood conditions, and access to services. The original project used real responses; to avoid publishing work-product or confidential data, this pipeline and analysis use synthetic data meant to mirror the real survey and analysis workflow. 
+This project uses Structural Topic Modeling (STM) to analyze synthetic survey responses about affordability, housing, food access, neighborhood conditions, and access to services. 
+
+The original project used real responses; to avoid publishing work-product or confidential data, this pipeline and analysis use synthetic data meant to mirror the real survey and analysis workflow. 
 
 
 ## Data
